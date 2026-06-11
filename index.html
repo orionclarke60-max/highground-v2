@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>High Ground — AI Automation for Trades &amp; Labor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:       #0d1b2a;
+      --sky:        #0ea5e9;
+      --sky-light:  #38bdf8;
+      --sky-pale:   #e0f2fe;
+      --white:      #ffffff;
+      --off-white:  #f8fafc;
+      --text-dark:  #0d1b2a;
+      --text-mid:   #475569;
+      --text-light: #94a3b8;
+      --dark-bg:    #050d1a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--white);
+      color: var(--text-dark);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ════════════════════════════════════
+       NAV — adapts from dark to light on scroll
+    ════════════════════════════════════ */
+    #site-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      background: rgba(5,10,20,0.52);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    #site-nav.nav-light {
+      background: rgba(255,255,255,0.92);
+      border-bottom-color: rgba(0,0,0,0.07);
+      box-shadow: 0 1px 24px rgba(0,0,0,0.06);
+    }
+
+    .nav-logo {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: rgba(255,255,255,0.92);
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    #site-nav.nav-light .nav-logo { color: var(--navy); }
+
+    .nav-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--white);
+      background: var(--sky);
+      border: none;
+      padding: 10px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(14,165,233,0.35), inset 0 1px 0 rgba(255,255,255,0.22);
+      transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+
+    .nav-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.45s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--sky-light);
+      box-shadow: 0 8px 28px rgba(14,165,233,0.45), inset 0 1px 0 rgba(255,255,255,0.28);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn:hover::before { left: 140%; }
+
+    /* ════════════════════════════════════
+       TICKER
+    ════════════════════════════════════ */
+    #ticker {
+      position: fixed;
+      top: 64px; left: 0; right: 0;
+      z-index: 99;
+      height: 40px;
+      background: rgba(4,8,18,0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .ticker-track {
+      display: flex;
+      white-space: nowrap;
+      animation: ticker-scroll 32s linear infinite;
+      will-change: transform;
+    }
+
+    .ticker-track span {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+    }
+
+    @keyframes ticker-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ════════════════════════════════════
+       HERO — stays dark
+    ════════════════════════════════════ */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 640px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 20% 50%, #0d2444 0%, #050d1a 60%, #020710 100%);
+    }
+
+    .hero-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0;
+      animation: blob-fade-in 1.8s ease forwards, blob-float var(--dur,22s) ease-in-out var(--delay,0s) infinite;
+    }
+
+    .blob-1 { width:700px;height:700px;background:radial-gradient(circle,rgba(26,107,181,0.5) 0%,transparent 70%);top:-180px;left:-200px;--dur:20s;--delay:0.3s; }
+    .blob-2 { width:520px;height:520px;background:radial-gradient(circle,rgba(14,165,233,0.35) 0%,transparent 70%);top:40%;right:-120px;--dur:26s;--delay:-7s; }
+    .blob-3 { width:440px;height:440px;background:radial-gradient(circle,rgba(13,59,110,0.55) 0%,transparent 70%);bottom:-100px;left:25%;--dur:18s;--delay:-3s; }
+    .blob-4 { width:300px;height:300px;background:radial-gradient(circle,rgba(56,189,248,0.2) 0%,transparent 70%);top:20%;left:50%;--dur:30s;--delay:-14s; }
+
+    @keyframes blob-fade-in { to { opacity: 1; } }
+
+    @keyframes blob-float {
+      0%,100% { transform: translate(0,0) scale(1); }
+      25%     { transform: translate(24px,-18px) scale(1.04); }
+      50%     { transform: translate(-16px,12px) scale(0.97); }
+      75%     { transform: translate(10px,20px) scale(1.02); }
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 32px;
+      margin-top: 104px;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      padding: 7px 22px;
+      background: rgba(14,165,233,0.12);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(14,165,233,0.32);
+      border-radius: 100px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 4px 16px rgba(14,165,233,0.15);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 36px;
+      animation: hero-rise 0.9s cubic-bezier(0.22,1,0.36,1) 0.3s both;
+    }
+
+    .hero-wordmark {
+      font-size: clamp(72px, 14vw, 156px);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      line-height: 0.88;
+      background: linear-gradient(145deg, #ffffff 0%, rgba(255,255,255,0.85) 45%, rgba(56,189,248,0.9) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 32px;
+      animation: hero-rise 0.9s cubic-bezier(0.22,1,0.36,1) 0.5s both;
+    }
+
+    .hero-tagline {
+      font-size: clamp(12px, 1.4vw, 15px);
+      font-weight: 400;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.36);
+      animation: hero-rise 0.9s cubic-bezier(0.22,1,0.36,1) 0.7s both;
+    }
+
+    @keyframes hero-rise {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ════════════════════════════════════
+       SHARED
+    ════════════════════════════════════ */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--sky);
+      margin-bottom: 16px;
+      display: inline-block;
+      position: relative;
+    }
+
+    .section-label::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1.5px;
+      background: var(--sky);
+      transition: width 0.4s ease;
+    }
+
+    .section-label:hover::after { width: 100%; }
+
+    .section-heading {
+      font-size: clamp(28px, 4.5vw, 46px);
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin-bottom: 40px;
+    }
+
+    /* ════════════════════════════════════
+       WHAT WE DO — white
+    ════════════════════════════════════ */
+    #what-we-do {
+      background: var(--white);
+      padding: 140px 40px;
+      scroll-margin-top: 104px;
+    }
+
+    .wwd-layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 72px;
+      align-items: center;
+    }
+
+    .wwd-text .section-heading { margin-bottom: 28px; }
+
+    .prose p {
+      font-size: clamp(15px, 1.6vw, 17px);
+      font-weight: 400;
+      line-height: 1.8;
+      color: var(--text-mid);
+      margin-bottom: 20px;
+    }
+
+    .prose p:last-child { margin-bottom: 0; }
+
+    .prose strong {
+      color: var(--text-dark);
+      font-weight: 600;
+    }
+
+    /* Logo card — dark on white = premium contrast */
+    .wwd-logo-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 380px;
+      padding: 48px 40px;
+      background: linear-gradient(145deg, #0c1f38 0%, #0a1e35 50%, #071326 100%);
+      border-radius: 24px;
+      box-shadow:
+        0 24px 64px rgba(13,27,42,0.18),
+        0 4px 16px rgba(13,27,42,0.10),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), box-shadow 0.4s ease;
+    }
+
+    .wwd-logo-wrap::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 45%;
+      background: linear-gradient(180deg, rgba(14,165,233,0.08) 0%, transparent 100%);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .wwd-logo-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; right: -60px;
+      width: 220px; height: 220px;
+      background: radial-gradient(circle, rgba(14,165,233,0.10) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .wwd-logo-wrap:hover {
+      transform: translateY(-6px);
+      box-shadow:
+        0 36px 80px rgba(13,27,42,0.22),
+        0 8px 24px rgba(14,165,233,0.10),
+        inset 0 1px 0 rgba(255,255,255,0.10);
+    }
+
+    .hg-logo {
+      width: 100%;
+      max-width: 280px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ════════════════════════════════════
+       INFOGRAPHIC — off-white, clean cards
+    ════════════════════════════════════ */
+    #infographic {
+      background: var(--off-white);
+      padding: 140px 40px;
+      scroll-margin-top: 104px;
+    }
+
+    #infographic .section-inner { max-width: 1100px; margin: 0 auto; }
+    #infographic .section-heading { text-align: center; margin-bottom: 12px; }
+
+    .infographic-sub {
+      text-align: center;
+      font-size: 16px;
+      color: var(--text-light);
+      margin-bottom: 72px;
+      font-weight: 400;
+    }
+
+    .infographic-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0 24px;
+      align-items: start;
+    }
+
+    /* Clean white cards */
+    .infographic-col {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 40px 36px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), box-shadow 0.4s ease;
+    }
+
+    .infographic-col.without {
+      border: 1px solid rgba(0,0,0,0.06);
+      box-shadow: 0 2px 16px rgba(0,0,0,0.05), 0 1px 4px rgba(0,0,0,0.03);
+    }
+
+    .infographic-col.with {
+      border: 1px solid rgba(14,165,233,0.22);
+      box-shadow: 0 2px 16px rgba(14,165,233,0.08), 0 1px 4px rgba(0,0,0,0.03);
+    }
+
+    /* Subtle top color bar */
+    .infographic-col::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .infographic-col.without::before { background: #e2e8f0; }
+    .infographic-col.with::before    { background: linear-gradient(90deg, var(--sky), var(--sky-light)); }
+
+    .infographic-col.without:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 56px rgba(0,0,0,0.09);
+    }
+
+    .infographic-col.with:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 56px rgba(14,165,233,0.16);
+    }
+
+    .col-header {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .col-header.without-header { color: var(--text-light); }
+    .col-header.with-header    { color: var(--sky); }
+
+    .col-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .without-header .col-dot { background: #cbd5e1; }
+    .with-header .col-dot    { background: var(--sky); box-shadow: 0 0 8px rgba(14,165,233,0.6); }
+
+    .infographic-item { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
+    .infographic-item:last-child { margin-bottom: 0; }
+
+    .item-icon {
+      flex-shrink: 0;
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .without .item-icon { background: var(--off-white); border: 1px solid #e2e8f0; }
+    .with .item-icon    { background: var(--sky-pale);  border: 1px solid rgba(14,165,233,0.2); }
+
+    .item-icon svg { width: 20px; height: 20px; }
+    .without .item-icon svg { stroke: var(--text-light); }
+    .with .item-icon svg    { stroke: var(--sky); }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .item-desc {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    .infographic-divider {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 12px;
+      align-self: stretch;
+    }
+
+    .vs-line { width: 1px; flex: 1; background: #e2e8f0; }
+
+    .vs-badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--text-light);
+      padding: 10px 0;
+    }
+
+    /* ════════════════════════════════════
+       WHO WE WORK WITH — has image, stays dark
+    ════════════════════════════════════ */
+    #who-we-work-with {
+      position: relative;
+      padding: 140px 40px;
+      overflow: hidden;
+      scroll-margin-top: 104px;
+    }
+
+    .wwww-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('clouds.jpg');
+      background-size: cover;
+      background-position: center top;
+    }
+
+    .wwww-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(4,8,18,0.82) 0%, rgba(6,14,30,0.78) 100%);
+    }
+
+    .wwww-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    #who-we-work-with .section-label { color: var(--sky-light); }
+    #who-we-work-with .section-label::after { background: var(--sky-light); }
+    #who-we-work-with .section-heading { color: var(--white); text-align: center; margin-bottom: 60px; }
+
+    .trades-grid {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 52px;
+    }
+
+    .trade-item {
+      width: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      cursor: default;
+    }
+
+    .trade-icon {
+      width: 72px; height: 72px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: rgba(14,165,233,0.10);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(14,165,233,0.25);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2), inset 0 1.5px 0 rgba(255,255,255,0.18);
+      transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), box-shadow 0.35s ease, background 0.2s;
+    }
+
+    .trade-icon::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 50%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, transparent 100%);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .trade-icon svg {
+      width: 28px; height: 28px;
+      stroke: var(--sky-light);
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 0 5px rgba(56,189,248,0.5));
+    }
+
+    .trade-item:hover .trade-icon {
+      transform: translateY(-5px) scale(1.06);
+      background: rgba(14,165,233,0.22);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.28), 0 0 40px rgba(14,165,233,0.22), inset 0 1.5px 0 rgba(255,255,255,0.26);
+    }
+
+    .trade-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.65);
+    }
+
+    .wwww-tagline {
+      font-size: 16px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.42);
+      line-height: 1.7;
+    }
+
+    /* ════════════════════════════════════
+       CONTACT — white, sky blue CTA
+    ════════════════════════════════════ */
+    #contact {
+      background: var(--white);
+      padding: 140px 40px;
+      text-align: center;
+      scroll-margin-top: 104px;
+    }
+
+    .contact-inner {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .contact-heading {
+      font-size: clamp(30px, 5vw, 54px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--text-dark);
+      line-height: 1.06;
+      margin-bottom: 20px;
+    }
+
+    .contact-sub {
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--text-light);
+      margin-bottom: 48px;
+      line-height: 1.7;
+    }
+
+    .contact-details {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+
+    .contact-link {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-mid);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .contact-link:hover { color: var(--sky); }
+
+    /* Solid sky blue CTA — premium */
+    .contact-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--white);
+      background: var(--sky);
+      border: none;
+      padding: 22px 80px;
+      border-radius: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(14,165,233,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+      transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+
+    .contact-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .contact-btn:hover {
+      background: var(--sky-light);
+      box-shadow: 0 14px 48px rgba(14,165,233,0.45), inset 0 1px 0 rgba(255,255,255,0.28);
+      transform: translateY(-2px);
+    }
+
+    .contact-btn:hover::before { left: 140%; }
+
+    /* ════════════════════════════════════
+       FOOTER — light
+    ════════════════════════════════════ */
+    footer {
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #f1f5f9;
+      background: var(--white);
+    }
+
+    .footer-logo {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      color: var(--text-light);
+      text-transform: uppercase;
+    }
+
+    .footer-copy {
+      font-size: 12px;
+      font-weight: 400;
+      color: #cbd5e1;
+    }
+
+    /* ════════════════════════════════════
+       OFFERS BAR
+    ════════════════════════════════════ */
+    #offers {
+      background: var(--white);
+      border-bottom: 1px solid #f1f5f9;
+      padding-top: 56px;
+    }
+
+    .offers-header {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 0 28px;
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .offers-sub {
+      font-size: 13px;
+      color: var(--text-light);
+      font-weight: 400;
+    }
+
+    .offers-bar {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .offer-item {
+      border-right: 1px solid #f1f5f9;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .offer-item:last-child { border-right: none; }
+
+    .offer-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 22px 32px;
+      transition: background 0.2s;
+      user-select: none;
+    }
+
+    .offer-header:hover { background: #f8fafc; }
+
+    .offer-icon {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      background: var(--sky-pale);
+      border: 1px solid rgba(14,165,233,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .offer-item.open .offer-icon { background: var(--sky); }
+
+    .offer-icon svg {
+      width: 16px; height: 16px;
+      stroke: var(--sky);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.2s;
+    }
+
+    .offer-item.open .offer-icon svg { stroke: var(--white); }
+
+    .offer-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.01em;
+      flex: 1;
+    }
+
+    .offer-toggle {
+      font-size: 20px;
+      font-weight: 300;
+      color: var(--sky);
+      line-height: 1;
+      transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+      flex-shrink: 0;
+    }
+
+    .offer-item.open .offer-toggle { transform: rotate(45deg); }
+
+    .offer-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.45s cubic-bezier(0.22,1,0.36,1);
+    }
+
+    .offer-body-inner {
+      padding: 0 32px 28px 80px;
+    }
+
+    .offer-body-inner p {
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--text-mid);
+    }
+
+    /* ════════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════════ */
+    @media (max-width: 768px) {
+      #site-nav { padding: 0 20px; }
+
+      .hero-content { padding: 0 24px; }
+      .hero-wordmark { font-size: clamp(60px, 18vw, 100px); }
+
+      #what-we-do, #infographic, #who-we-work-with, #contact { padding: 80px 20px; }
+
+      .offers-bar { grid-template-columns: 1fr; }
+      .offer-item { border-right: none; border-bottom: 1px solid #f1f5f9; }
+      .offer-item:last-child { border-bottom: none; }
+      .offer-body-inner { padding: 0 20px 24px 68px; }
+
+      .wwd-layout { grid-template-columns: 1fr; gap: 40px; }
+      .wwd-logo-wrap { min-height: 280px; }
+
+      .infographic-grid { grid-template-columns: 1fr; gap: 20px; }
+      .infographic-divider { flex-direction: row; height: auto; align-self: auto; gap: 12px; padding: 0; }
+      .vs-line { flex: 1; width: auto; height: 1px; }
+
+      .trades-grid { gap: 12px; }
+      .trade-item { width: 90px; }
+      .trade-icon { width: 60px; height: 60px; border-radius: 14px; }
+
+      footer { flex-direction: column; gap: 8px; text-align: center; }
+    }
+
+    @media (max-width: 480px) {
+      .contact-btn { padding: 20px 48px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ NAV ═══ -->
+  <nav id="site-nav">
+    <span class="nav-logo">High Ground</span>
+    <a href="https://calendly.com/kent-highground/30min"
+       onclick="Calendly.initPopupWidget({url:'https://calendly.com/kent-highground/30min'}); return false;"
+       class="nav-btn">Book a Call</a>
+  </nav>
+
+  <!-- ═══ TICKER ═══ -->
+  <div id="ticker">
+    <div class="ticker-track">
+      <span>STRENGTH &amp; ELEVATION &nbsp;&middot;&nbsp; AI AUTOMATION &nbsp;&middot;&nbsp; TRADES &amp; LABOR &nbsp;&middot;&nbsp; STRENGTH &amp; ELEVATION &nbsp;&middot;&nbsp; AI AUTOMATION &nbsp;&middot;&nbsp; TRADES &amp; LABOR &nbsp;&middot;&nbsp; STRENGTH &amp; ELEVATION &nbsp;&middot;&nbsp; AI AUTOMATION &nbsp;&middot;&nbsp; TRADES &amp; LABOR &nbsp;&middot;&nbsp; STRENGTH &amp; ELEVATION &nbsp;&middot;&nbsp; AI AUTOMATION &nbsp;&middot;&nbsp; TRADES &amp; LABOR &nbsp;&middot;&nbsp;</span>
+      <span>STRENGTH &amp; ELEVATION &nbsp;&middot;&nbsp; AI AUTOMATION &nbsp;&middot;&nbsp; TRADES &amp; LABOR &nbsp;&middot;&nbsp; STRENGTH &amp; ELEVATION &nbsp;&middot;&nbsp; AI AUTOMATION &nbsp;&middot;&nbsp; TRADES &amp; LABOR &nbsp;&middot;&nbsp; STRENGTH &amp; ELEVATION &nbsp;&middot;&nbsp; AI AUTOMATION &nbsp;&middot;&nbsp; TRADES &amp; LABOR &nbsp;&middot;&nbsp; STRENGTH &amp; ELEVATION &nbsp;&middot;&nbsp; AI AUTOMATION &nbsp;&middot;&nbsp; TRADES &amp; LABOR &nbsp;&middot;&nbsp;</span>
+    </div>
+  </div>
+
+  <!-- ═══ HERO ═══ -->
+  <section id="hero">
+    <div class="hero-blob blob-1"></div>
+    <div class="hero-blob blob-2"></div>
+    <div class="hero-blob blob-3"></div>
+    <div class="hero-blob blob-4"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">AI Automation &nbsp;&middot;&nbsp; Canada</div>
+      <h1 class="hero-wordmark">HIGH<br>GROUND</h1>
+      <p class="hero-tagline">Automation for the trades.</p>
+    </div>
+  </section>
+
+  <!-- ═══ OFFERS BAR ═══ -->
+  <section id="offers">
+    <div class="offers-header">
+      <span class="section-label" style="margin-bottom:0;">Most Universal Solutions</span>
+      <p class="offers-sub">We also build fully tailored systems — these are where most clients start.</p>
+    </div>
+    <div class="offers-bar">
+
+      <!-- AI Receptionist -->
+      <div class="offer-item" onclick="toggleOffer(this)">
+        <div class="offer-header">
+          <div class="offer-icon">
+            <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.42 19a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 3.08 4.18 2 2 0 0 1 5.05 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L9.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <span class="offer-name">AI Receptionist</span>
+          <span class="offer-toggle">+</span>
+        </div>
+        <div class="offer-body">
+          <div class="offer-body-inner">
+            <p>Answers calls 24/7, qualifies leads, and books appointments automatically. Never misses a job after hours — so you wake up to a full schedule instead of missed opportunities.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CRM + Dashboard -->
+      <div class="offer-item" onclick="toggleOffer(this)">
+        <div class="offer-header">
+          <div class="offer-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17h7M17.5 14v7"/></svg>
+          </div>
+          <span class="offer-name">CRM + Dashboard</span>
+          <span class="offer-toggle">+</span>
+        </div>
+        <div class="offer-body">
+          <div class="offer-body-inner">
+            <p>Every lead, call, and job tracked in one place. No more spreadsheets, sticky notes, or chasing your team for updates. See exactly where your business stands at a glance.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lead Follow-Up -->
+      <div class="offer-item" onclick="toggleOffer(this)">
+        <div class="offer-header">
+          <div class="offer-icon">
+            <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </div>
+          <span class="offer-name">Lead Follow-Up Automation</span>
+          <span class="offer-toggle">+</span>
+        </div>
+        <div class="offer-body">
+          <div class="offer-body-inner">
+            <p>Every lead worked automatically for 30 days via text and email. Jobs closed from leads you thought were dead. Your pipeline runs itself while you're on the job site.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ WHAT WE DO ═══ -->
+  <section id="what-we-do">
+    <div class="wwd-layout">
+      <div class="wwd-text">
+        <p class="section-label">What We Do</p>
+        <h2 class="section-heading">AI Infrastructure,<br>Built for Business.</h2>
+        <div class="prose">
+          <p>
+            Most businesses are spending more than they need to — on overhead, on manual processes, on systems that simply can't keep up. <strong>We build and manage the AI infrastructure that changes that.</strong> Not theoretical tools. Not pilot programs. Production-ready systems that cut costs, eliminate waste, and run while you sleep.
+          </p>
+          <p>
+            We handle the architecture, the integration, and the maintenance — so you don't have to. Whether you're automating back-office operations, accelerating decision-making, or replacing slow manual workflows, <strong>we design the stack and keep it running.</strong>
+          </p>
+          <p>
+            The businesses that adopt AI infrastructure now will define their industries in five years. The ones that wait will spend those years catching up. <strong>High Ground puts you ahead — and keeps you there.</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="wwd-logo-wrap" id="wwd-logo-wrap">
+        <svg class="hg-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 210" fill="none">
+          <defs>
+            <linearGradient id="peak-g" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="rgba(14,165,233,0.55)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0.95)"/>
+            </linearGradient>
+            <linearGradient id="rear-g" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="rgba(14,165,233,0.18)"/>
+              <stop offset="100%" stop-color="rgba(14,165,233,0.45)"/>
+            </linearGradient>
+            <filter id="glow-f" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="4" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <radialGradient id="summit-rg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="white" stop-opacity="1"/>
+              <stop offset="100%" stop-color="rgba(14,165,233,0)" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <polyline points="28,158 72,72 116,158" stroke="url(#rear-g)" stroke-width="1.5" stroke-linejoin="round"/>
+          <polyline points="84,158 148,16 212,158" stroke="url(#peak-g)" stroke-width="2.5" stroke-linejoin="round" filter="url(#glow-f)"/>
+          <line x1="18" y1="158" x2="232" y2="158" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+          <circle cx="148" cy="16" r="14" fill="url(#summit-rg)" opacity="0.65"/>
+          <circle cx="148" cy="16" r="4" fill="white" opacity="0.92" filter="url(#glow-f)"/>
+          <text x="140" y="185" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="900" letter-spacing="9" fill="rgba(255,255,255,0.90)">HIGH GROUND</text>
+          <text x="140" y="202" text-anchor="middle" font-family="Inter, sans-serif" font-size="7.5" font-weight="600" letter-spacing="4" fill="rgba(14,165,233,0.65)">AI AUTOMATION</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ INFOGRAPHIC ═══ -->
+  <section id="infographic">
+    <div class="infographic-inner" style="max-width:1100px;margin:0 auto;">
+      <p class="section-label">The Difference</p>
+      <h2 class="section-heading" style="text-align:center;margin-bottom:12px;">Before vs. After High Ground.</h2>
+      <p class="infographic-sub">What changes when you have the right infrastructure underneath you.</p>
+
+      <div class="infographic-grid">
+
+        <!-- WITHOUT -->
+        <div class="infographic-col without">
+          <div class="col-header without-header"><span class="col-dot"></span>Without High Ground</div>
+
+          <div class="infographic-item">
+            <div class="item-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <div class="item-text">
+              <div class="item-title">Manual, repetitive processes</div>
+              <div class="item-desc">Staff time consumed by work that should be automated. High error rates, low throughput.</div>
+            </div>
+          </div>
+
+          <div class="infographic-item">
+            <div class="item-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <div class="item-text">
+              <div class="item-title">Bloated operating costs</div>
+              <div class="item-desc">Overhead that scales with headcount, not output. Budget allocated to process, not growth.</div>
+            </div>
+          </div>
+
+          <div class="infographic-item">
+            <div class="item-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="item-text">
+              <div class="item-title">Slow decisions &amp; slow systems</div>
+              <div class="item-desc">Bottlenecks at every layer. Data that takes days to act on. Competitors move faster.</div>
+            </div>
+          </div>
+
+          <div class="infographic-item">
+            <div class="item-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+              </svg>
+            </div>
+            <div class="item-text">
+              <div class="item-title">Falling behind</div>
+              <div class="item-desc">Competitors who've adopted AI infrastructure are pulling away. The gap widens every quarter.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIVIDER -->
+        <div class="infographic-divider">
+          <div class="vs-line"></div>
+          <div class="vs-badge">VS</div>
+          <div class="vs-line"></div>
+        </div>
+
+        <!-- WITH -->
+        <div class="infographic-col with">
+          <div class="col-header with-header"><span class="col-dot"></span>With High Ground</div>
+
+          <div class="infographic-item">
+            <div class="item-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+            </div>
+            <div class="item-text">
+              <div class="item-title">Fully automated workflows</div>
+              <div class="item-desc">AI handles the repetitive, high-volume work. Your team focuses exclusively on what moves the needle.</div>
+            </div>
+          </div>
+
+          <div class="infographic-item">
+            <div class="item-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+              </svg>
+            </div>
+            <div class="item-text">
+              <div class="item-title">Lean, reduced overhead</div>
+              <div class="item-desc">Costs tied to outcomes, not headcount. Infrastructure that scales down as efficiently as it scales up.</div>
+            </div>
+          </div>
+
+          <div class="infographic-item">
+            <div class="item-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </div>
+            <div class="item-text">
+              <div class="item-title">Fast systems, instant insight</div>
+              <div class="item-desc">Real-time data pipelines and decision-support tools. Act on information when it matters.</div>
+            </div>
+          </div>
+
+          <div class="infographic-item">
+            <div class="item-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 8 12 12 14 14"/>
+              </svg>
+            </div>
+            <div class="item-text">
+              <div class="item-title">Ahead of the competition</div>
+              <div class="item-desc">Infrastructure built for now and for what's next. You set the pace — others react to you.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ WHO WE WORK WITH ═══ -->
+  <section id="who-we-work-with">
+    <div class="wwww-bg"></div>
+    <div class="wwww-overlay"></div>
+    <div class="wwww-inner">
+      <p class="section-label">Who We Serve</p>
+      <h2 class="section-heading">Built for Your Industry</h2>
+      <div class="trades-grid">
+
+        <div class="trade-item">
+          <div class="trade-icon">
+            <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+          </div>
+          <span class="trade-label">HVAC</span>
+        </div>
+
+        <div class="trade-item">
+          <div class="trade-icon">
+            <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </div>
+          <span class="trade-label">Plumbing</span>
+        </div>
+
+        <div class="trade-item">
+          <div class="trade-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <span class="trade-label">Roofing</span>
+        </div>
+
+        <div class="trade-item">
+          <div class="trade-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 22V8l9-6 9 6v14"/><path d="M9 22V12h6v10"/></svg>
+          </div>
+          <span class="trade-label">Real Estate</span>
+        </div>
+
+        <div class="trade-item">
+          <div class="trade-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2C9.5 2 8 3.5 8 5c0 1 .4 2 1 2.7V20a1 1 0 0 0 2 0v-5h2v5a1 1 0 0 0 2 0V7.7c.6-.7 1-1.7 1-2.7 0-1.5-1.5-3-4-3z"/></svg>
+          </div>
+          <span class="trade-label">Dentists</span>
+        </div>
+
+      </div>
+      <p class="wwww-tagline">If your business runs on appointments, job sites, or service calls — we built this for you.</p>
+    </div>
+  </section>
+
+  <!-- ═══ CONTACT ═══ -->
+  <section id="contact">
+    <div class="contact-inner">
+      <p class="section-label">Get Started</p>
+      <h2 class="contact-heading">Ready to take<br>the high ground?</h2>
+      <p class="contact-sub">Let's talk about what AI infrastructure can do for your business. No pitch decks, no runaround — just a direct conversation.</p>
+      <div class="contact-details">
+        <a href="mailto:kent@highground.solutions" class="contact-link">Kent@highground.solutions</a>
+      </div>
+      <a href="https://calendly.com/kent-highground/30min"
+         onclick="Calendly.initPopupWidget({url:'https://calendly.com/kent-highground/30min'}); return false;"
+         class="contact-btn">Book a Call</a>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer>
+    <span class="footer-logo">High Ground</span>
+    <span class="footer-copy">&copy; 2026 High Ground. All rights reserved.</span>
+  </footer>
+
+  <script>
+    /* Offers accordion */
+    function toggleOffer(item) {
+      const body   = item.querySelector('.offer-body');
+      const inner  = item.querySelector('.offer-body-inner');
+      const isOpen = item.classList.contains('open');
+
+      /* close all */
+      document.querySelectorAll('.offer-item').forEach(el => {
+        el.classList.remove('open');
+        el.querySelector('.offer-body').style.maxHeight = '0';
+      });
+
+      /* open clicked if it was closed */
+      if (!isOpen) {
+        item.classList.add('open');
+        body.style.maxHeight = inner.offsetHeight + 'px';
+      }
+    }
+
+    /* Nav: switch to light mode when scrolled past hero */
+    const nav  = document.getElementById('site-nav');
+    const hero = document.getElementById('hero');
+    function updateNav() {
+      if (window.scrollY > hero.offsetHeight - 80) {
+        nav.classList.add('nav-light');
+      } else {
+        nav.classList.remove('nav-light');
+      }
+    }
+    window.addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+
+    /* Blob parallax */
+    const blobs = document.querySelectorAll('.hero-blob');
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const y = window.scrollY;
+          blobs.forEach((b, i) => { b.style.transform = `translateY(${y * (0.08 + i * 0.035)}px)`; });
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true });
+
+    /* Scroll-triggered fade-in */
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'translateY(0)';
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll(
+      '.section-label, .section-heading, .contact-heading, .prose p, ' +
+      '.infographic-col, .contact-sub, .contact-details, .contact-btn, ' +
+      '.infographic-sub, .trade-item, .wwww-tagline, .wwd-logo-wrap'
+    ).forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+      obs.observe(el);
+    });
+
+    document.querySelectorAll('.trade-item').forEach((el, i) => {
+      el.style.transitionDelay = `${i * 0.08}s`;
+    });
+  </script>
+  <script src="https://assets.calendly.com/assets/external/widget.js" type="text/javascript" async></script>
+</body>
+</html>
